@@ -1,0 +1,14 @@
+{
+  "target": 30,
+  "aboveTarget": 0,
+  "functions": {
+    "src/index.ts::clamp": 3,
+    "src/index.ts::parseLevel": 3,
+    "src/index.ts::levelRank": 3,
+    "src/index.ts::newProfile": 3,
+    "src/index.ts::recordProgress": 3,
+    "src/index.ts::maybePromote": 3,
+    "src/index.ts::buildExplanation": 3,
+    "src/index.ts::summarise": 3
+  }
+}
