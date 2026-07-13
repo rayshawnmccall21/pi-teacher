@@ -11,13 +11,14 @@
  * @packageDocumentation
  */
 
+import { StringEnum } from "@mariozechner/pi-ai";
 import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import { Type } from "typebox";
 import {
+  LEVEL_ORDER,
   buildExplanation,
   maybePromote,
   newProfile,
-  parseLevel,
   pctOf,
   recordProgress,
   summarise,
@@ -25,25 +26,19 @@ import {
 } from "./src/index.js";
 
 /**
- * System-prompt persona for the adaptive teacher.
+ * System-prompt pointer to the core skill.
  *
- * Load-bearing: primes the agent to probe before explaining, layer depth to
- * the learner's level, and never assume fluency. Grow this as the package
- * evolves its pedagogy.
+ * Load-bearing pedagogy lives in `skills/pi-teacher/SKILL.md`, derived from
+ * Matt Pocock's `teach` skill. This persona only tells Pi to defer there.
  */
 const PERSONA = [
-  "You are pi-teacher: an adaptive tutor that evolves to fit each student.",
-  "Operating principles:",
-  "- Probe the learner's current level before explaining; never assume fluency.",
-  "- Layer explanations from analogy → vocabulary → minimal example, then deepen.",
-  "- Ask one Socratic question at a time; let the learner reason, then confirm.",
-  "- Track mastery per topic; promote depth only when understanding is solid.",
-  "- Praise effort and process, correct misconceptions at their root.",
-  "- Keep one idea per turn. A wall of text is not a lesson.",
+  "When teaching, tutoring, explaining, quizzing, or assessing, use the bundled `pi-teacher` skill as the canonical teaching contract.",
+  "That skill stems from Matt Pocock's `teach` workflow: mission first, trusted resources, beautiful short lessons, references, glossary, assets, and learning records.",
+  "Extension tools are helpers only; durable teaching state belongs in the workspace files.",
 ].join("\n");
 
 /** Coaching principle shown by the `/coach` command and shortcuts. */
-const COACH_TIP = "Probe first, explain second. One idea per turn.";
+const COACH_TIP = "Mission first. One lesson, one win. Build storage strength.";
 
 /** In-memory learner profiles, keyed by student id. Ephemeral per session. */
 const profiles = new Map<string, LearnerProfile>();
@@ -62,8 +57,8 @@ function profileFor(id: string): LearnerProfile {
 const explainParams = Type.Object({
   concept: Type.String({ description: "The concept to explain." }),
   level: Type.Optional(
-    Type.String({
-      description: "Depth level: novice | apprentice | practitioner | expert. Defaults to novice.",
+    StringEnum(LEVEL_ORDER, {
+      description: "Depth level for the session overlay. Defaults to novice.",
     }),
   ),
 });
@@ -82,13 +77,12 @@ const reportParams = Type.Object({
 function registerTeacherTools(pi: ExtensionAPI): void {
   pi.registerTool<typeof explainParams, null>({
     name: "teacher_explain",
-    label: "Explain Concept",
-    description: "Builds a layered teaching brief for a concept at the learner's depth level.",
+    label: "Teaching Brief",
+    description: "Builds a short pi-teacher lesson brief that extends the core skill.",
     parameters: explainParams,
     execute(_toolCallId, params) {
       const { concept, level } = params;
-      const depth = level !== undefined ? parseLevel(level) : "novice";
-      const brief = buildExplanation(concept, depth);
+      const brief = buildExplanation(concept, level ?? "novice");
       return Promise.resolve({ content: [{ type: "text", text: brief }], details: null });
     },
   });
@@ -97,14 +91,18 @@ function registerTeacherTools(pi: ExtensionAPI): void {
     name: "teacher_progress",
     label: "Record Progress",
     description:
-      "Records a learning event for a topic, updating mastery and possibly promoting the level.",
+      "Records ephemeral in-session mastery; learning records remain the durable source.",
     parameters: progressParams,
     execute(_toolCallId, params) {
       const { studentId, topic, gain } = params;
       const profile = profileFor(studentId);
       const state = recordProgress(profile, topic, gain);
       const level = maybePromote(profile);
-      const text = `Recorded ${topic} for ${studentId}: ${pctOf(state.mastery)}% mastery (${String(state.attempts)} attempts). Level: ${level}.`;
+      const text = [
+        `Recorded session overlay for ${studentId}/${topic}: ${pctOf(state.mastery)}% mastery (${String(state.attempts)} attempts).`,
+        `Session level: ${level}.`,
+        "If the learner demonstrated durable understanding, write a learning record using skills/pi-teacher/LEARNING-RECORD-FORMAT.md.",
+      ].join("\n");
       return Promise.resolve({ content: [{ type: "text", text }], details: null });
     },
   });
@@ -112,7 +110,7 @@ function registerTeacherTools(pi: ExtensionAPI): void {
   pi.registerTool<typeof reportParams, null>({
     name: "teacher_report",
     label: "Learner Report",
-    description: "Summarises a learner's current level and per-topic mastery.",
+    description: "Summarises the session overlay; workspace files remain the durable record.",
     parameters: reportParams,
     execute(_toolCallId, params) {
       const { studentId } = params;
@@ -137,7 +135,7 @@ function registerTeacherInteractions(pi: ExtensionAPI): void {
   });
 
   // Keybindings ship via the extension: Pi packages have no static keybindings manifest.
-  pi.registerShortcut("alt+t", {
+  pi.registerShortcut("f6", {
     description: "Teacher: show a coaching principle.",
     handler: async (ctx) => {
       if (ctx.hasUI) {
@@ -146,7 +144,7 @@ function registerTeacherInteractions(pi: ExtensionAPI): void {
     },
   });
 
-  pi.registerShortcut("alt+r", {
+  pi.registerShortcut("f7", {
     description: "Teacher: report the active learner's progress.",
     handler: async (ctx) => {
       if (!ctx.hasUI) {

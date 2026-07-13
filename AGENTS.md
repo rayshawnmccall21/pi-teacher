@@ -1,55 +1,48 @@
 # pi-teacher
 
-Adaptive teaching package for [Pi](https://github.com/badlogic/pi-mono). Turns the agent into a tutor that **evolves to fit each student**: probes level, layers explanation, tracks per-topic mastery, promotes depth as understanding solidifies.
+Pi package derived from Matt Pocock's `teach` skill. The source of truth is `skills/pi-teacher/SKILL.md`; every extension, prompt, agent, theme, and helper must extend that skill, not replace or duplicate it.
 
 ## Load it
 
 ```bash
-# local dev (run from inside this repo):
-pi -e .
-# or just `pi` — .pi/extensions/template.ts auto-loads it
-# once published to npm:
-pi -e npm:pi-teacher
+pi -e .              # local dev, from this repo
+pi -e npm:pi-teacher # once published
 ```
 
-## Component map — what lives where
+## Component map
 
-| Component                                         | Location                            | Loads as                                                                  |
-| ------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------- |
-| Extension (tools, commands, shortcuts, persona)   | `extension.ts`                      | `pi.extensions`                                                           |
-| Pure teaching engine (mastery, levels, scaffolds) | `src/`                              | tested business logic                                                     |
-| Skills                                            | `skills/*/SKILL.md`                 | auto-teaching + `/skill:name`                                             |
-| Prompt templates                                  | `prompts/*.md`                      | `/explain`, `/quiz`, `/assess`                                            |
-| Themes                                            | `themes/*.json`                     | selectable via `/settings`                                                |
-| Subagents                                         | `agents/*.md`                       | `/run tutor`, `/run curriculum-designer`                                  |
-| **Keybindings**                                   | `extension.ts` (`registerShortcut`) | Pi packages ship shortcuts via extension — no static keybindings manifest |
+| Component     | Location                                             | Rule                                      |
+| ------------- | ---------------------------------------------------- | ----------------------------------------- |
+| Core skill    | `skills/pi-teacher/SKILL.md`                         | canonical teaching contract               |
+| Format guides | `skills/pi-teacher/*-FORMAT.md`                      | durable workspace file formats            |
+| Add-on skills | `skills/adaptive-learning`, `skills/socratic-method` | narrow extensions to `pi-teacher`         |
+| Extension     | `extension.ts`                                       | runtime helpers only; all logic in `src/` |
+| Engine        | `src/`                                               | ephemeral session overlay, fully tested   |
+| Prompts       | `prompts/*.md`                                       | begin by referencing `pi-teacher`         |
+| Agents        | `agents/*.md`                                        | specialists under the same skill contract |
+| Theme         | `themes/classroom.json`                              | reading surface for lessons/references    |
+| Shortcuts     | `extension.ts` (`registerShortcut`)                  | no static keybindings manifest            |
 
-`package.json#pi` declares every resource type. Adding a component = drop it in the conventional dir; it auto-loads.
+## Durable teaching workspace
 
-## How the engine works
+The upstream skill owns the learning model: `MISSION.md`, `RESOURCES.md`, `lessons/`, `reference/`, `learning-records/`, `GLOSSARY.md`, `assets/`, and `NOTES.md`. `teacher_progress` and `teacher_report` are convenience overlays, not durable truth.
 
-Learner profile carries a `level` (novice → apprentice → practitioner → expert) and per-topic `mastery` in [0,1]. Teaching adds mastery; average mastery ≥ 0.8 promotes the level. All logic is pure and in `src/` — keep the extension a thin adapter.
+## Quality gates
 
-## Quality gates (non-negotiable)
-
-```
+```bash
 npm run check
 ```
 
 Runs: typecheck → prettier → eslint → vitest coverage → CRAP ≤ 5 → knip.
 
-## Red/Green TDD
+## Locked by quality guard
 
-Write a failing test first, then minimum code to pass, then refactor. Tests live next to source: `src/foo.ts` → `src/foo.test.ts`. Never ship implementation without a test.
-
-## Do not modify (locked by quality-guard)
-
-`eslint.config.js` · `.prettierrc`/`.prettierignore` · `scripts/crap-*.mjs` · `vitest.config.ts` · `knip.json` · `tsconfig.json`/`tsconfig.test.json` · `CLAUDE.md`
+Do not casually edit: `eslint.config.js`, `.prettierrc`, `.prettierignore`, `scripts/crap-*.mjs`, `vitest.config.ts`, `knip.json`, `tsconfig.json`, `tsconfig.test.json`, `CLAUDE.md`.
 
 ## Conventions
 
-- `extension.ts` — thin Pi adapter. All logic in `src/`.
-- Public functions need JSDoc (`@param`, `@returns`, `@example`).
+- Public functions need JSDoc with `@param`, `@returns`, `@example`.
 - Max complexity 8, max cognitive 10, max 50 lines/function, CRAP ≤ 5.
-- Relative imports use `.js` specifiers (ESM), even though source is `.ts`.
-- Markdown frontmatter is load-bearing — `name`/`description` drive skill + agent discovery.
+- Relative TS imports use `.js` specifiers.
+- Use TypeBox schemas and Pi `StringEnum` for enum strings.
+- Keep prose changes short; put durable pedagogy in `skills/pi-teacher/SKILL.md`.

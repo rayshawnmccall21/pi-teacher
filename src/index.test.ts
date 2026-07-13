@@ -115,9 +115,10 @@ describe("maybePromote", () => {
 });
 
 describe("buildExplanation", () => {
-  it("anchors lower levels on analogy and vocabulary", () => {
+  it("anchors lower levels on analogy and the pi-teacher workspace", () => {
     const brief = buildExplanation("closures", "novice");
     expect(brief).toContain("Concept: closures");
+    expect(brief).toContain("MISSION.md");
     expect(brief).toContain("analogy");
   });
 

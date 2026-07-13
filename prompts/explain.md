@@ -1,8 +1,20 @@
 ---
-description: Explain a concept at a chosen depth level
-argument-hint: "[concept] [novice|apprentice|practitioner|expert]"
+description: Explain one concept using the pi-teacher skill
+argument-hint: "<concept> [context]"
 ---
 
-Explain the concept: $@
+Use the `pi-teacher` skill as the teaching contract.
 
-Use the adaptive-learning skill. First state the depth level you're targeting (default novice if none given), then teach in layers: analogy → vocabulary → minimal example for lower levels; assumptions → trade-offs → pitfalls for higher levels. One idea per turn. End with a single check-for-understanding question.
+Concept/context: $@
+
+Create a compact explanation only after checking the mission and learner state. If that state is unknown, ask one diagnostic question first.
+
+Shape:
+
+1. Tie the concept to `MISSION.md`.
+2. Use the smallest useful example.
+3. Name only the vocabulary needed now.
+4. Include one common misconception.
+5. End with one check-for-understanding question.
+
+If the explanation creates a reusable compressed idea, suggest a reference document or glossary update after the learner demonstrates understanding.

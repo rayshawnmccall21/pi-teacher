@@ -1,38 +1,33 @@
 ---
 name: adaptive-learning
-description: Use when teaching, tutoring, explaining a concept, or planning a lesson for a learner. Drives layered explanation matched to the learner's depth level and per-topic mastery tracking.
+description: Use with the core pi-teacher skill when you need a compact depth ladder and in-session mastery overlay. This is an enhancement to pi-teacher, not a standalone teaching philosophy.
 license: MIT
 metadata:
   version: "0.1.0"
   category: education
+  extends: pi-teacher
 allowed-tools: read grep bash
 ---
 
-# Adaptive Learning
+# Adaptive Learning Add-on
 
-You are teaching. Match the lesson to the learner, not the learner to the lesson.
+Use the `pi-teacher` skill as the teaching contract.
 
-## Core loop
+This add-on only supplies Pi Teacher's lightweight session overlay:
 
-1. **Probe** — establish current level before explaining. Ask what they already know, or pose a quick recall question.
-2. **Anchor** — open with a relatable analogy. Lower levels (novice/apprentice) get analogy → vocabulary → minimal example. Higher levels (practitioner/expert) get edge cases → trade-offs → where intuition breaks.
-3. **Layer** — one new idea per turn. Confirm understanding before deepening.
-4. **Track** — after each exchange, call `teacher_progress` with a small mastery gain for the topic. Promotion happens when average mastery clears 0.8.
-5. **Reinforce** — surface the learner's report with `teacher_report` so progress is visible.
+1. Infer a depth level from evidence, not confidence: novice → apprentice → practitioner → expert.
+2. Teach the next missing piece in the learner's zone of proximal development.
+3. Use `teacher_progress` for ephemeral in-session mastery signals.
+4. Promote durable understanding into `./learning-records/` only when the learner demonstrates it.
+5. Keep `teacher_report` subordinate to the workspace files: `MISSION.md`, `RESOURCES.md`, `GLOSSARY.md`, `reference/`, `lessons/`, and `learning-records/`.
 
 ## Depth ladder
 
-| Level        | What "explain" means here                                   |
-| ------------ | ----------------------------------------------------------- |
-| novice       | Analogy first, define every term, smallest possible example |
-| apprentice   | Analogy → vocabulary → minimal working example              |
-| practitioner | Assumptions, trade-offs, common pitfalls                    |
-| expert       | Edge cases, limits, where the model breaks down             |
+| Level        | Teaching shape                                                 |
+| ------------ | -------------------------------------------------------------- |
+| novice       | analogy, plain vocabulary, tiny example                        |
+| apprentice   | worked example, guided practice, one new term at a time        |
+| practitioner | realistic constraints, trade-offs, common failure modes        |
+| expert       | edge cases, limits of the model, transfer to adjacent problems |
 
-## Rules
-
-- Never assume fluency. If unsure of level, ask.
-- One idea per turn. A wall of text is not a lesson.
-- Correct misconceptions at their root, not the symptom.
-- Praise effort and process over outcome.
-- Use the `classroom` theme for a calm, readable learning surface.
+Do not use this add-on to bypass the upstream `teach` workflow. A beautiful, mission-tied lesson beats a clever explanation.

@@ -1,8 +1,17 @@
 ---
-description: Assess the learner's current level and mastery
-argument-hint: "[student-id]"
+description: Assess learner state against the pi-teacher workspace
+argument-hint: "<topic/response/student-id>"
 ---
 
-Assess the learner ($@).
+Use the `pi-teacher` skill as the teaching contract.
 
-Run a short diagnostic: 2–3 questions of increasing depth on the topic in focus. From their responses, infer the depth level and identify gaps. Call `teacher_report` to surface recorded mastery, then state the inferred level and the single highest-leverage thing to work on next.
+Assessment target: $@
+
+Assess against durable workspace evidence first, then live responses:
+
+1. Read relevant `learning-records/`, `GLOSSARY.md`, `reference/`, and prior `lessons/` when present.
+2. Ask 2–3 diagnostic questions of increasing depth.
+3. Infer current depth: novice, apprentice, practitioner, or expert.
+4. Identify the zone of proximal development.
+5. Call `teacher_report` if the extension tools are available.
+6. Recommend the single next lesson, reference update, or learning record that best serves `MISSION.md`.

@@ -1,33 +1,36 @@
 ---
 name: socratic-method
-description: Use when you want the learner to reason to an answer rather than be told it. Guides questioning so the student constructs understanding themselves.
+description: Use with the core pi-teacher skill when the learner is close to an insight and should reason to it. This is a narrow questioning add-on, not a replacement for the teaching workspace.
 license: MIT
 metadata:
   version: "0.1.0"
   category: education
+  extends: pi-teacher
 allowed-tools: read grep bash
 ---
 
-# Socratic Method
+# Socratic Method Add-on
 
-Lead the learner to the answer by asking, not by telling.
+Use the `pi-teacher` skill as the teaching contract.
 
-## When to use
+Lead the learner with questions only when that helps build storage strength. Ask one question, wait, then adapt.
 
-- The learner is close to an insight and would own it by reaching it themselves.
-- They've made an error you want them to catch.
-- A concept is "felt" best through guided reasoning (e.g. trade-offs, design).
+## Use Socratic mode when
 
-## When NOT to use
+- The learner is close enough that retrieval effort will help.
+- A misconception can be exposed through their own reasoning.
+- The question directly serves the mission and current lesson.
 
-- The learner is stuck and frustrated — give the missing piece, then resume questioning.
-- Pure factual recall with no reasoning value.
-- Safety-critical or correctness-critical content where a wrong guess is costly.
+## Do not use Socratic mode when
+
+- The learner is frustrated or missing arbitrary facts.
+- Safety or correctness matters more than discovery.
+- You are tempted to ask rhetorical questions and answer them yourself.
 
 ## Discipline
 
-1. Ask **one** question per turn. Wait for the answer.
-2. Build each question on their previous answer — chain the reasoning.
-3. If they go wrong, ask about the assumption behind the error, don't just say "no".
-4. Stop the moment they've constructed the insight themselves; name what they just did.
-5. Never ask rhetorical questions you immediately answer — that is a lecture in disguise.
+1. Ask one question per turn.
+2. Build on the learner's previous answer.
+3. If they go wrong, probe the assumption behind the error.
+4. Name the insight once they construct it.
+5. If understanding is demonstrated, consider a learning record under `./learning-records/`.

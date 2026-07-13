@@ -1,78 +1,61 @@
 # pi-teacher
 
-Adaptive teaching package for [Pi](https://github.com/badlogic/pi-mono). Turns the agent into a tutor that **evolves to fit each student** — probes their level, layers explanations to match, tracks per-topic mastery, and promotes depth as understanding solidifies.
+Pi package built around Matt Pocock's [`teach`](https://github.com/mattpocock/skills/tree/main/skills/productivity/teach) skill.
 
-This is a **Pi package**: a single bundle carrying extensions, skills, prompt templates, themes, and subagents — everything needed to teach, loaded in one flag.
-
-## What's inside
-
-| Component                      | What it does                                                                                               |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| **Extension** (`extension.ts`) | Registers teaching tools, a `/coach` command, keyboard shortcuts, and injects the adaptive-teacher persona |
-| **Engine** (`src/`)            | Pure mastery-tracking + depth-laddering logic, fully tested                                                |
-| **Skills** (`skills/`)         | `adaptive-learning` (layered explanation), `socratic-method` (guided questioning)                          |
-| **Prompts** (`prompts/`)       | `/explain`, `/quiz`, `/assess`                                                                             |
-| **Theme** (`themes/`)          | `classroom` — calm, paper-warm surface for focused reading                                                 |
-| **Subagents** (`agents/`)      | `tutor` (1:1 instructor), `curriculum-designer` (builds tailored learning paths)                           |
+The core is `skills/pi-teacher/SKILL.md`: a mission-first teaching workspace where learning lives in durable files (`MISSION.md`, `RESOURCES.md`, `lessons/`, `reference/`, `learning-records/`, `GLOSSARY.md`, `assets/`, `NOTES.md`). Pi components in this repo are only enhancements to that skill.
 
 ## Load it
 
 ```bash
-# local development — run from inside the repo:
+# local development, from this repo
 pi -e .
-# or just `pi` (the .pi/extensions/ shim auto-loads it)
 
-# once published to npm:
+# once published to npm
 pi -e npm:pi-teacher
 ```
 
 Select the theme with `/settings` → `classroom`.
 
-## The model
+## What's inside
 
-A learner carries a **depth level** — `novice → apprentice → practitioner → expert` — and per-topic **mastery** in `[0,1]`.
+| Component                   | Role                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `skills/pi-teacher/`        | Canonical upstream-derived teaching contract + format guides                                   |
+| `skills/adaptive-learning/` | Small depth/mastery add-on to `pi-teacher`                                                     |
+| `skills/socratic-method/`   | Narrow questioning add-on to `pi-teacher`                                                      |
+| `extension.ts`              | Runtime helpers: `teacher_explain`, `teacher_progress`, `teacher_report`, `/coach`, `f6`, `f7` |
+| `prompts/`                  | Thin commands: `/teach`, `/explain`, `/quiz`, `/assess`, `/lesson-plan`                        |
+| `agents/`                   | Specialists that operate under `pi-teacher` (`tutor`, `curriculum-designer`)                   |
+| `themes/classroom.json`     | Calm reading surface for lessons and references                                                |
+| `src/`                      | Tested ephemeral session overlay; durable learning remains in workspace files                  |
 
-- Teaching records mastery via the `teacher_progress` tool.
-- When average mastery across topics clears **0.8**, the level promotes.
-- Explanations are scaffolded to the current level: analogy + vocabulary + minimal example at the low end; assumptions, trade-offs, and failure modes at the high end.
+## Core workflow
 
-Three tools drive it:
+1. Establish or read `MISSION.md`.
+2. Use trusted sources from `RESOURCES.md`; surface gaps instead of guessing.
+3. Teach one short, beautiful, mission-tied lesson.
+4. Build storage strength with retrieval practice, spacing, and useful difficulty.
+5. Promote demonstrated understanding into `learning-records/` and compressed references/glossary entries.
+6. Use Pi tools only as helpers, never as substitutes for the workspace.
 
-| Tool               | Purpose                                                   |
-| ------------------ | --------------------------------------------------------- |
-| `teacher_explain`  | Builds a layered teaching brief for a concept             |
-| `teacher_progress` | Records a learning event; updates mastery and may promote |
-| `teacher_report`   | Summarises the learner's level and per-topic mastery      |
+## Shortcuts
 
-## Quality gates
+Pi packages do not ship static keybindings. `pi-teacher` registers shortcuts from `extension.ts`:
 
-This repo ships the strict `pi-package-template` quality chain:
+| Key  | Action                                    |
+| ---- | ----------------------------------------- |
+| `f6` | Show the core coaching principle          |
+| `f7` | Show the active learner's session overlay |
+
+## Quality
 
 ```bash
 npm install
-npm run check     # typecheck → prettier → eslint → coverage → CRAP ≤ 5 → knip
+npm run check
 ```
 
-- Red/Green TDD: tests live next to source (`src/foo.ts` → `src/foo.test.ts`).
-- `extension.ts` is a thin adapter over the pure engine in `src/`.
+Runs: typecheck → prettier → eslint → coverage → CRAP ≤ 5 → knip.
 
-See [`AGENTS.md`](./AGENTS.md) for the full component map and contributor rules.
+## Attribution
 
-## Structure
-
-```
-pi-teacher/
-├── extension.ts          # Pi entry: tools, commands, shortcuts, persona
-├── src/                  # pure teaching engine + tests
-├── skills/               # adaptive-learning, socratic-method
-├── prompts/              # explain, quiz, assess
-├── themes/               # classroom
-├── agents/               # tutor, curriculum-designer
-├── quality/              # CRAP baseline
-├── scripts/              # CRAP report + ratchet
-└── .pi/extensions/       # dev shim + quality guard
-```
-
-## License
-
-MIT
+Derived from Matt Pocock's MIT-licensed `teach` skill. See [`NOTICE.md`](./NOTICE.md) and [`skills/pi-teacher/UPSTREAM.md`](./skills/pi-teacher/UPSTREAM.md).

@@ -5,10 +5,13 @@
  * floor, CRAP, complexity) can run against deterministic, testable logic. The
  * Pi-facing surface in `extension.ts` is a thin adapter over these.
  *
- * The model: a student has per-topic *mastery* in [0,1] and a global *level*
- * (the ceiling they currently operate at). Teaching raises mastery; crossing a
- * threshold promotes the level. This is deliberately simple — it is the seed
- * the package grows from, not a psychometric engine.
+ * The core teaching contract lives in `skills/pi-teacher/SKILL.md`, derived
+ * from Matt Pocock's `teach` skill. This engine is only Pi Teacher's ephemeral
+ * session overlay: a student has per-topic *mastery* in [0,1] and a global
+ * *level* (the ceiling they currently operate at). Teaching raises mastery;
+ * crossing a threshold promotes the level. Durable learning belongs in the
+ * workspace files (`MISSION.md`, `RESOURCES.md`, lessons, references, and
+ * learning records).
  *
  * @packageDocumentation
  */
@@ -189,10 +192,10 @@ export function maybePromote(profile: LearnerProfile): DepthLevel {
 }
 
 /**
- * Builds a layered explanation scaffold for a concept at the learner's level.
+ * Builds a pi-teacher lesson brief for a concept at the learner's level.
  *
- * Returns a terse teaching brief the agent expands into prose: the target
- * depth, what to cover, and a concrete framing appropriate to the level.
+ * Returns a terse teaching brief the agent expands into a mission-tied lesson:
+ * workspace checks, target depth, concrete framing, and durable artifact hints.
  * Lower levels get analogies and a glossary hook; higher levels get edge
  * cases and trade-offs.
  *
@@ -211,12 +214,15 @@ export function buildExplanation(concept: string, level: DepthLevel): string {
     ? "analogy → vocabulary → minimal example"
     : "edge cases → trade-offs → non-obvious failure modes";
   const sections = [
+    "Core skill: pi-teacher (derived from Matt Pocock's teach workflow)",
     `Concept: ${concept}`,
+    "Workspace: tie to MISSION.md, prefer RESOURCES.md, and keep the durable record in lessons/reference/learning-records.",
     `Target depth: ${level} (rank ${String(levelRank(level))}/${String(LEVEL_ORDER.length - 1)})`,
     `Focus: ${focus}`,
     lower
       ? "Anchor: open with a relatable analogy, then define each new term before first use."
       : "Anchor: assume fluency; stress assumptions, limits, and where intuition breaks.",
+    "Exit: ask one retrieval-practice question; write a learning record only after demonstrated understanding.",
   ];
   return sections.join("\n");
 }

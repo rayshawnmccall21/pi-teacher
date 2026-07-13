@@ -1,7 +1,7 @@
 {
   "name": "pi-teacher",
   "version": "0.1.0",
-  "description": "Adaptive teaching package for Pi. Turns the agent into a world-class tutor that evolves to fit each student: layered explanation, Socratic questioning, mastery tracking, and tailored curricula.",
+  "description": "Pi teaching package derived from Matt Pocock's teach skill: mission-first teaching workspaces, durable lessons, retrieval practice, and Pi runtime helpers.",
   "type": "module",
   "main": "extension.ts",
   "exports": {
@@ -17,7 +17,9 @@
     "agents/",
     "scripts/",
     "quality/",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
   ],
   "pi": {
     "extensions": [
@@ -62,7 +64,11 @@
     "tutor",
     "education",
     "adaptive-learning",
-    "socratic"
+    "socratic",
+    "matt-pocock",
+    "teach-skill",
+    "learning-workspace",
+    "retrieval-practice"
   ],
   "license": "MIT",
   "devDependencies": {
@@ -83,6 +89,7 @@
     "vitest": "^3.0.0"
   },
   "peerDependencies": {
+    "@mariozechner/pi-ai": "*",
     "@mariozechner/pi-coding-agent": "*",
     "typebox": "*"
   }
