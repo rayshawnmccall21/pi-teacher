@@ -6,6 +6,53 @@ import vitest from "eslint-plugin-vitest";
 import jsdoc from "eslint-plugin-jsdoc";
 import tsdoc from "eslint-plugin-tsdoc";
 
+// Local plugin: cap how many fields a type may declare. Inline object type
+// literals (ad-hoc option bags / structural blobs) are held to a tighter
+// limit than named interfaces (deliberate domain types). Keeps signatures and
+// data shapes small without adding a dependency.
+const local = {
+  rules: {
+    "max-type-members": {
+      meta: {
+        type: "suggestion",
+        docs: { description: "Limit the number of members in a type." },
+        schema: [
+          {
+            type: "object",
+            properties: {
+              interfaceMax: { type: "number" },
+              literalMax: { type: "number" },
+            },
+            additionalProperties: false,
+          },
+        ],
+        messages: {
+          tooMany:
+            "{{kind}} declares {{count}} fields (max {{max}}). Split it or model fewer fields.",
+        },
+      },
+      create(context) {
+        const options = context.options[0] ?? {};
+        const interfaceMax = options.interfaceMax ?? 15;
+        const literalMax = options.literalMax ?? 8;
+        const check = (node, count, max, kind) => {
+          if (count > max) {
+            context.report({ node, messageId: "tooMany", data: { kind, count, max } });
+          }
+        };
+        return {
+          TSInterfaceDeclaration(node) {
+            check(node, node.body.body.length, interfaceMax, "Interface");
+          },
+          TSTypeLiteral(node) {
+            check(node, node.members.length, literalMax, "Object type literal");
+          },
+        };
+      },
+    },
+  },
+};
+
 // Strict pi-bmad quality gate, adapted for the pi-package-template.
 // Drops pi-bmad-specific arch/agentic rules; keeps the full strict TS surface,
 // the complexity/CRAP-supporting rules, and the jsdoc documentation gate.
@@ -42,6 +89,7 @@ export default tseslint.config(
       "unused-imports": unusedImports,
       jsdoc,
       tsdoc,
+      local,
     },
     rules: {
       // === Type Safety ===
@@ -177,6 +225,7 @@ export default tseslint.config(
       "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
       "max-lines": ["error", { max: 250, skipBlankLines: true, skipComments: true }],
       "max-params": ["error", { max: 3 }],
+      "local/max-type-members": ["error", { interfaceMax: 15, literalMax: 8 }],
       "max-depth": ["warn", { max: 4 }],
       "max-nested-callbacks": ["warn", { max: 3 }],
       curly: ["error", "all"],

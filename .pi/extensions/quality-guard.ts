@@ -19,23 +19,49 @@ import { basename } from "node:path";
 
 /** File basenames that must not be modified by agents (location-independent). */
 const LOCKED_FILES = new Set([
+  // ESLint (all flat-config variants).
   "eslint.config.js",
   "eslint.config.mjs",
+  "eslint.config.cjs",
+  "eslint.config.ts",
+  // Prettier (all config variants).
   ".prettierrc",
+  ".prettierrc.json",
+  ".prettierrc.js",
+  ".prettierrc.cjs",
+  "prettier.config.js",
+  "prettier.config.cjs",
   ".prettierignore",
+  // Vitest.
   "vitest.config.ts",
+  "vitest.config.js",
+  "vitest.config.mjs",
+  // knip.
   "knip.json",
+  "knip.jsonc",
+  "knip.ts",
+  // TypeScript.
   "tsconfig.json",
   "tsconfig.test.json",
+  "tsconfig.build.json",
+  // CRAP tooling.
   "crap-report.mjs",
   "crap-ratchet.mjs",
   "crap-baseline.json",
+  // Agent contract + the guard itself (so protection cannot be disabled).
   "CLAUDE.md",
+  "quality-guard.ts",
 ]);
+
+/** Path substrings that lock a whole family of files regardless of location. */
+const LOCKED_PATTERNS = ["scripts/crap-", "quality-guard"];
 
 /** Reports whether a write/edit target is a locked quality-gate file. */
 function isLocked(filePath: string): boolean {
-  return LOCKED_FILES.has(basename(filePath));
+  if (LOCKED_FILES.has(basename(filePath))) {
+    return true;
+  }
+  return LOCKED_PATTERNS.some((pattern) => filePath.includes(pattern));
 }
 
 /** Message returned to the agent when it tries to touch a locked file. */

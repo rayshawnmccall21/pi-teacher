@@ -206,7 +206,8 @@ Do not casually edit: `eslint.config.js`, `.prettierrc`, `.prettierignore`,
 ## Conventions
 
 - Public functions need JSDoc with `@param`, `@returns`, `@example`.
-- Max complexity 8, max cognitive 10, max 50 lines/function, CRAP ≤ 5.
+- Max complexity 8, max cognitive 10, max 40 lines/function, max 250 lines/file, CRAP ≤ 5.
+- Max 3 params/function; interfaces ≤ 15 fields, inline object types ≤ 8 fields.
 - Relative TS imports use `.js` specifiers.
 - Use TypeBox schemas and Pi `StringEnum` for enum strings.
 - Keep prose changes short; put durable pedagogy in `skills/pi-teacher/SKILL.md`.
