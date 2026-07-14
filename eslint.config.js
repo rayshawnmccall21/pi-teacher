@@ -174,8 +174,8 @@ export default tseslint.config(
       // === Complexity (feeds CRAP discipline) ===
       complexity: ["error", { max: 8 }],
       "sonarjs/cognitive-complexity": ["error", 10],
-      "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
-      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 40, skipBlankLines: true, skipComments: true }],
+      "max-lines": ["error", { max: 250, skipBlankLines: true, skipComments: true }],
       "max-params": ["error", { max: 3 }],
       "max-depth": ["warn", { max: 4 }],
       "max-nested-callbacks": ["warn", { max: 3 }],
