@@ -7,11 +7,10 @@ Use the `pi-teacher` skill as the teaching contract.
 
 Assessment target: $@
 
-Assess against durable workspace evidence first, then live responses:
+Assess from evidence first, then live responses:
 
-1. Read relevant `learning-records/`, `GLOSSARY.md`, `reference/`, and prior `lessons/` when present.
-2. Ask 2–3 diagnostic questions of increasing depth.
+1. Start from evidence: `teacher_report`, the `/evidence` ledger data, `learning/learning-records/`, and `learning/GLOSSARY.md`.
+2. Ask 2–3 diagnostic questions of increasing depth via `teacher_quiz`.
 3. Infer current depth: novice, apprentice, practitioner, or expert.
 4. Identify the zone of proximal development.
-5. Call `teacher_report` if the extension tools are available.
-6. Recommend the single next lesson, reference update, or learning record that best serves `MISSION.md`.
+5. Recommend the single next lesson that best serves `learning/MISSION.md`, and state whether the mastery gate (`teacher_gate_check`) clears.

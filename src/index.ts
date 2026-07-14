@@ -216,7 +216,7 @@ export function buildExplanation(concept: string, level: DepthLevel): string {
   const sections = [
     "Core skill: pi-teacher (derived from Matt Pocock's teach workflow)",
     `Concept: ${concept}`,
-    "Workspace: tie to MISSION.md, prefer RESOURCES.md, and keep the durable record in lessons/reference/learning-records.",
+    "Workspace: tie to learning/MISSION.md, prefer learning/RESOURCES.md, and keep the durable record in learning/lessons, learning/reference, and learning/learning-records.",
     `Target depth: ${level} (rank ${String(levelRank(level))}/${String(LEVEL_ORDER.length - 1)})`,
     `Focus: ${focus}`,
     lower
@@ -262,3 +262,146 @@ export function summarise(profile: LearnerProfile): string {
   }
   return lines.join("\n");
 }
+
+// --- Public engine API re-exports -----------------------------------------
+// Explicit named re-exports for every engine module, so the package entry
+// exposes the whole pure API surface (and knip sees each symbol as public).
+// Collision note: quiz.ts and protege.ts both export `buildGraderPrompt`;
+// they are re-exported as `buildRecallGraderPrompt` and
+// `buildTeachBackGraderPrompt` respectively.
+
+export {
+  LEARNING_DIR,
+  STATE_DIR,
+  artifactMapLines,
+  isWithinLearningArea,
+  workspacePaths,
+  type WorkspacePaths,
+} from "./paths.js";
+
+export {
+  nextArtifactName,
+  renderRecord,
+  slugify,
+  validateRecord,
+  type LearningRecordInput,
+  type NextArtifactNameOptions,
+} from "./records.js";
+
+export {
+  addCard,
+  applyReview,
+  dueCards,
+  dueSummary,
+  emptyDeck,
+  newCardState,
+  parseDeck,
+  recordReview,
+  retrievability,
+  serializeDeck,
+  type Card,
+  type CardSource,
+  type CardState,
+  type Deck,
+  type DueSummary,
+  type ReviewGrade,
+  type ReviewLogEntry,
+} from "./scheduler.js";
+
+export {
+  glossaryCard,
+  missingGlossaryCards,
+  parseGlossary,
+  recordCardId,
+  slugifyTerm,
+  unharvestedRecords,
+  type GlossaryEntry,
+} from "./harvest.js";
+
+export {
+  RECALL_PASS_THRESHOLD,
+  buildGraderPrompt as buildRecallGraderPrompt,
+  dueQuizTopics,
+  gainFromQuiz,
+  gradeMcq,
+  interleaveQueue,
+  parseRecallGrade,
+  quizScore,
+  recallResult,
+  summariseQuiz,
+  type ItemResult,
+  type QuizItem,
+  type QuizOption,
+  type RecallGrade,
+} from "./quiz.js";
+
+export {
+  addEvidence,
+  brierScore,
+  calibrationBins,
+  calibrationLines,
+  confidenceToProbability,
+  emptyEvidence,
+  evidenceDigest,
+  parseEvidence,
+  serializeEvidence,
+  topicSummaries,
+  weakestFirst,
+  type CalibrationBin,
+  type EvidenceEntry,
+  type EvidenceFile,
+  type TopicEvidence,
+} from "./evidence.js";
+
+export {
+  blockReason,
+  deriveGatePolicy,
+  gateAnnotation,
+  gateStatus,
+  renderLadder,
+  shouldBlockEdit,
+  wantsAdvance,
+  type EditScope,
+  type GatePolicy,
+  type GateStatus,
+} from "./gate.js";
+
+export {
+  GOVERNOR_WINDOW,
+  MIN_SAMPLES,
+  TARGET_SUCCESS,
+  dialDirective,
+  gainFromOutcome,
+  governorLine,
+  nextDial,
+  rollingSuccess,
+  type Dial,
+  type Outcome,
+} from "./governor.js";
+
+export {
+  CAUGHT_BONUS,
+  ENDORSED_CAP,
+  PROTEGE_MAX_TURNS,
+  buildGraderPrompt as buildTeachBackGraderPrompt,
+  buildMisconceptionPrompt,
+  buildStudentPrompt,
+  gradeToGain,
+  parseGrade,
+  parseMisconception,
+  protegeSummary,
+  shouldInjectMisconception,
+  type ProtegeGrade,
+  type ProtegeTurn,
+} from "./protege.js";
+
+export {
+  checkReturnText,
+  countQuestions,
+  elaborationPrompt,
+  parseInterrogative,
+  precheckTurn,
+  predictionText,
+  socraticContract,
+  type Interrogative,
+} from "./socratic.js";

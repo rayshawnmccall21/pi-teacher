@@ -30,7 +30,7 @@ export default tseslint.config(
 
   // All maintained TypeScript files.
   {
-    files: ["src/**/*.ts", "extension.ts", "scripts/**/*.ts"],
+    files: ["src/**/*.ts", "tests/**/*.ts", "extension.ts", "scripts/**/*.ts"],
     languageOptions: {
       parserOptions: {
         project: "./tsconfig.json",
@@ -256,7 +256,7 @@ export default tseslint.config(
 
   // Test file overrides.
   {
-    files: ["src/**/*.test.ts"],
+    files: ["tests/**/*.test.ts"],
     plugins: { vitest },
     rules: {
       "@typescript-eslint/no-explicit-any": "off",

@@ -11,7 +11,7 @@ import {
   buildExplanation,
   summarise,
   type LearnerProfile,
-} from "./index.js";
+} from "../src/index.js";
 
 describe("clamp", () => {
   it("clamps above the max", () => {

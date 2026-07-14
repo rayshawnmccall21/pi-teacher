@@ -33,4 +33,8 @@ Lead the learner with questions only when that helps build storage strength. Ask
 2. Build on the learner's previous answer.
 3. If they go wrong, probe the assumption behind the error.
 4. Name the insight once they construct it.
-5. If understanding is demonstrated, consider a learning record under `./learning-records/`.
+5. If understanding is demonstrated, consider a learning record under `learning/learning-records/`.
+
+## Enforcement
+
+`/socratic on` injects a hard one-question contract and grades each turn — violations become next-turn corrections. `teacher_check` is the mechanical entry to effortful retrieval: call it so the learner attempts before you explain. When the learner names the insight, call `capture_insight` so the record is in their own words.

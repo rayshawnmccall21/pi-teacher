@@ -1,6 +1,8 @@
 # GLOSSARY.md Format
 
-`GLOSSARY.md` is the canonical language for this teaching workspace. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
+`GLOSSARY.md` lives at `learning/GLOSSARY.md` and is the canonical language for this teaching workspace. All explainers, exercises, and learning records should adhere to its terminology. Building it is itself part of learning: compressing a concept into a tight definition is evidence the user understands it.
+
+The extension auto-harvests new terms from this file into the spaced-repetition deck after each turn. Prefer the `**Term**:` bold style below so aliases (`_Avoid_`) are captured; plain `## Term` heading entries are also parsed, but cannot carry aliases.
 
 ## Structure
 

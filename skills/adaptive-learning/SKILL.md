@@ -18,8 +18,8 @@ This add-on only supplies Pi Teacher's lightweight session overlay:
 1. Infer a depth level from evidence, not confidence: novice → apprentice → practitioner → expert.
 2. Teach the next missing piece in the learner's zone of proximal development.
 3. Use `teacher_progress` for ephemeral in-session mastery signals.
-4. Promote durable understanding into `./learning-records/` only when the learner demonstrates it.
-5. Keep `teacher_report` subordinate to the workspace files: `MISSION.md`, `RESOURCES.md`, `GLOSSARY.md`, `reference/`, `lessons/`, and `learning-records/`.
+4. Promote durable understanding into `learning/learning-records/` (via `capture_insight`) only when the learner demonstrates it.
+5. Keep `teacher_report` subordinate to the workspace files: `learning/MISSION.md`, `learning/RESOURCES.md`, `learning/GLOSSARY.md`, `learning/reference/`, `learning/lessons/`, and `learning/learning-records/`.
 
 ## Depth ladder
 
@@ -31,3 +31,7 @@ This add-on only supplies Pi Teacher's lightweight session overlay:
 | expert       | edge cases, limits of the model, transfer to adjacent problems |
 
 Do not use this add-on to bypass the upstream `teach` workflow. A beautiful, mission-tied lesson beats a clever explanation.
+
+## Enforcement
+
+The ladder is now a control signal, not just prose. The extension's `deriveGatePolicy` maps each level to who edits what: worked example (novice) → completion (apprentice) → review (practitioner) → transfer (expert). Promotion happens at 80% mastery via `teacher_progress`; the mastery gate (`teacher_gate_check`) blocks advancement below it. The governor keeps success near 80% — its dial directives arrive in the system prompt; follow them.

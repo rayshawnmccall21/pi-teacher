@@ -11,21 +11,22 @@ pi -e npm:pi-teacher # once published
 
 ## Component map
 
-| Component     | Location                                             | Rule                                      |
-| ------------- | ---------------------------------------------------- | ----------------------------------------- |
-| Core skill    | `skills/pi-teacher/SKILL.md`                         | canonical teaching contract               |
-| Format guides | `skills/pi-teacher/*-FORMAT.md`                      | durable workspace file formats            |
-| Add-on skills | `skills/adaptive-learning`, `skills/socratic-method` | narrow extensions to `pi-teacher`         |
-| Extension     | `extension.ts`                                       | runtime helpers only; all logic in `src/` |
-| Engine        | `src/`                                               | ephemeral session overlay, fully tested   |
-| Prompts       | `prompts/*.md`                                       | begin by referencing `pi-teacher`         |
-| Agents        | `agents/*.md`                                        | specialists under the same skill contract |
-| Theme         | `themes/classroom.json`                              | reading surface for lessons/references    |
-| Shortcuts     | `extension.ts` (`registerShortcut`)                  | no static keybindings manifest            |
+| Component     | Location                                             | Rule                                                                                                         |
+| ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Core skill    | `skills/pi-teacher/SKILL.md`                         | canonical teaching contract                                                                                  |
+| Format guides | `skills/pi-teacher/*-FORMAT.md`                      | durable workspace file formats                                                                               |
+| Add-on skills | `skills/adaptive-learning`, `skills/socratic-method` | narrow extensions to `pi-teacher`                                                                            |
+| Extension     | `extension.ts`                                       | wiring only; adapters in `ext/`, logic in `src/`                                                             |
+| Adapters      | `ext/`                                               | thin pi-SDK I/O + dialog flows (state, tools, interactions, hooks, persona, llm, widgets); no business logic |
+| Engine        | `src/`                                               | pure tested logic: paths, records, scheduler, harvest, quiz, evidence, gate, governor, protege, socratic     |
+| Prompts       | `prompts/*.md`                                       | begin by referencing `pi-teacher`                                                                            |
+| Agents        | `agents/*.md`                                        | specialists under the same skill contract                                                                    |
+| Theme         | `themes/classroom.json`                              | reading surface for lessons/references                                                                       |
+| Shortcuts     | `extension.ts` (`registerShortcut`)                  | no static keybindings manifest                                                                               |
 
 ## Durable teaching workspace
 
-The upstream skill owns the learning model: `MISSION.md`, `RESOURCES.md`, `lessons/`, `reference/`, `learning-records/`, `GLOSSARY.md`, `assets/`, and `NOTES.md`. `teacher_progress` and `teacher_report` are convenience overlays, not durable truth.
+The upstream skill owns the learning model. All human learning artifacts live under `learning/` in the repo where pi runs (`learning/MISSION.md`, `learning/RESOURCES.md`, `learning/lessons/`, `learning/reference/`, `learning/learning-records/`, `learning/GLOSSARY.md`, `learning/assets/`, `learning/NOTES.md`, `learning/katas/`). Machine state lives under `.pi-teacher/` (`profile.json`, `deck.json`, `evidence.json`) and is extension-owned. `src/paths.ts` is the single source of truth for these locations; never hardcode them elsewhere.
 
 ## Quality gates
 

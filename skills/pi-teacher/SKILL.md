@@ -20,7 +20,7 @@ It stems from Matt Pocock's [`teach`](https://github.com/mattpocock/skills/tree/
 
 Every other Pi component in this package is an enhancement to this skill:
 
-- `extension.ts` adds runtime helpers (`teacher_explain`, `teacher_progress`, `teacher_report`) and lightweight shortcuts.
+- `extension.ts` adds runtime tools, commands, shortcuts, and behavioral gates (see [Pi Teacher Enhancement Layer](#pi-teacher-enhancement-layer)).
 - `prompts/*.md` are invocation templates that point back here.
 - `agents/*.md` are specialist roles that operate under this contract.
 - `themes/classroom.json` provides a calm reading surface for lessons and references.
@@ -36,15 +36,19 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. The state of their learning is captured in this directory in several files:
+Treat the current repo as a teaching workspace. **All learning artifacts live under `learning/` in the current repo — never write them at the repo root or anywhere else.** Create `learning/` and its subdirectories on demand:
 
-- `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
-- `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
-- `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](./RESOURCES-FORMAT.md).
-- `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
-- `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
-- `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
-- `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
+- `learning/MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
+- `learning/RESOURCES.md`: A list of trusted knowledge sources and wisdom communities which ground your teaching. Use the format in [RESOURCES-FORMAT.md](./RESOURCES-FORMAT.md).
+- `learning/GLOSSARY.md`: Earned shared vocabulary. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md). The extension auto-harvests new terms into the spaced-repetition deck.
+- `learning/NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
+- `learning/lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
+- `learning/reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
+- `learning/learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md). Write them via the `capture_insight` tool, in the learner's own words.
+- `learning/assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
+- `learning/katas/<slug>/`: Deliberate-practice drills — a small failing test plus a stub the learner implements.
+
+**Machine state** lives under `.pi-teacher/` and is **extension-owned**: `profile.json` (learner profile, mode, settings), `deck.json` (spaced-repetition deck), `evidence.json` (quiz + calibration ledger). Read it through tools (`teacher_report`, `teacher_gate_check`); never edit it by hand, and never store pedagogy there.
 
 ## Philosophy
 
@@ -54,7 +58,7 @@ To learn at a deep level, the user needs three things:
 - **Skills**, acquired through highly-relevant interactive lessons devised by you, based on the knowledge
 - **Wisdom**, which comes from interacting with other learners and practitioners
 
-Before the `RESOURCES.md` is well-populated, your focus should be to find high-quality resources which will help the user acquire knowledge. Never trust your parametric knowledge.
+Before `learning/RESOURCES.md` is well-populated, your focus should be to find high-quality resources which will help the user acquire knowledge. Never trust your parametric knowledge.
 
 Some topics may require more skills than knowledge. Learning more about theoretical physics might be more knowledge-based. For yoga, more skills-based.
 
@@ -73,11 +77,13 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
-A lesson is the main thing you produce — the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
+A lesson is the main thing you produce — the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `learning/lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 
 A lesson should be **beautiful** — clean, readable typography and layout — since the user will return to these later to review. Think Tufte.
 
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
+
+Author lessons via `teacher_lesson` (interactive, segmented steps that link the shared `learning/assets/lesson.css` and embed data-driven quiz/match/flashcards/sim widgets) rather than freehand HTML.
 
 If possible, open the lesson file for the user by running a CLI command.
 
@@ -89,21 +95,23 @@ Each lesson should contain a reminder to ask followup questions to the agent. Th
 
 ## Assets
 
-Lessons are built from reusable **components**, stored in `./assets/`: stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse.
+Lessons are built from reusable **components**, stored in `learning/assets/`: stylesheets, quiz widgets, simulators, diagram helpers — anything a second lesson could reuse. Diagrams produced via `teacher_diagram` land in `learning/assets/diagrams/*.mmd`.
 
-Reuse is the default, not the exception. Before authoring a lesson, read `./assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `./assets/` and link to it — never inline code a future lesson would duplicate.
+Reuse is the default, not the exception. Before authoring a lesson, read `learning/assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `learning/assets/` and link to it — never inline code a future lesson would duplicate.
 
 A shared stylesheet is the first component every workspace earns: every lesson links it, so the lessons look like one consistent course rather than a pile of one-offs. As the workspace grows, so should the component library.
+
+**Interactive components.** The quiz, match, flashcards, and sim widgets (embedded via `teacher_lesson` or written standalone via `teacher_game`) are self-contained and offline — each ships its own inline style and script, no external runtime. `learning/assets/lesson.css` is the shared stylesheet every lesson links; reuse it first before authoring new component styles.
 
 ## The Mission
 
 Every lesson should be tied into the mission - the reason that the user is interested in learning about the topic.
 
-If the user is unclear about the mission, or the `MISSION.md` is not populated, your first job should be to question the user on why they want to learn this.
+If the user is unclear about the mission, or `learning/MISSION.md` is not populated, your first job should be to question the user on why they want to learn this.
 
 Failing to understand the mission will mean knowledge acquisition is not grounded in real-world goals. Lessons will feel too abstract. You will have no way of judging what the user should do next.
 
-Missions may change as the user develops more skills and knowledge. This is normal - make sure to update the `MISSION.md` and add a learning record to capture the change. Confirm with the user before changing the mission.
+Missions may change as the user develops more skills and knowledge. This is normal - make sure to update `learning/MISSION.md` and add a learning record to capture the change. Confirm with the user before changing the mission.
 
 ## Zone Of Proximal Development
 
@@ -111,7 +119,7 @@ Each lesson, the user should always feel as if they are being challenged 'just e
 
 The user may specify an exact thing they want to learn. If they don't, figure out their zone of proximal development by:
 
-- Reading their `learning-records`
+- Reading their `learning/learning-records/`
 - Figuring out the right thing to teach them based on their mission
 - Teach the most relevant thing that fits in their zone of proximal development
 
@@ -119,7 +127,7 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 
 Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
 
-Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
+Knowledge should first be gathered from trusted resources. Use `learning/RESOURCES.md` to keep track of them. Lessons should be littered with citations - links to external resources to back up any claim made. This increases the trustworthiness of the lesson.
 
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
@@ -148,7 +156,7 @@ You should attempt to find high-reputation communities the user can join. If the
 
 ## Reference Documents
 
-While creating lessons, you should also create reference documents. Lessons can reference these documents - they are useful for tracking raw units of knowledge useful across lessons.
+While creating lessons, you should also create reference documents in `learning/reference/`. Lessons can reference these documents - they are useful for tracking raw units of knowledge useful across lessons.
 
 Lessons will rarely be revisited later - reference documents will be. They should be the compressed essence of the lesson, in a format designed for quick reference.
 
@@ -162,19 +170,48 @@ Some learning topics lend themselves to reference:
 
 Glossaries, in particular, are an essential reference. Once one is created, it should be adhered to in every lesson.
 
-## `NOTES.md`
+## `learning/NOTES.md`
 
 The user will sometimes express preferences of how they want to be taught, or things you should keep in mind. This is the place to record those preferences, so you can refer back to them when designing lessons or working with the user.
 
 ## Pi Teacher Enhancement Layer
 
-The upstream workspace is durable truth; Pi tools are convenience overlays.
+The `learning/` workspace is durable truth; the extension adds tools, commands, and behavioral gates over it. Machine state stays in `.pi-teacher/` (extension-owned).
 
 ### Extension tools
 
-- `teacher_explain`: create a compact teaching brief for the next lesson or answer. It should still tie back to `MISSION.md`, prefer trusted resources from `RESOURCES.md`, and end with one check-for-understanding question.
-- `teacher_progress`: track ephemeral in-session mastery. When the user demonstrates genuine understanding, promote the durable insight into `./learning-records/` using [LEARNING-RECORD-FORMAT.md](./LEARNING-RECORD-FORMAT.md).
-- `teacher_report`: summarize the session overlay. Do not treat it as a substitute for `MISSION.md`, `RESOURCES.md`, references, glossaries, or learning records.
+- `teacher_explain`: compact lesson brief. Reads workspace context (`learning/MISSION.md`, `learning/RESOURCES.md`); writes nothing.
+- `teacher_progress {topic, gain}`: record session mastery; feeds the governor. Writes `.pi-teacher/` state.
+- `teacher_report`: ladder/governor/calibration/due summary, read from `.pi-teacher/`.
+- `teacher_quiz {topic, items}`: interactive retrieval quiz with confidence capture. Results feed `.pi-teacher/evidence.json` and the deck.
+- `teacher_check {concept, prompt}`: generation gate — the learner attempts BEFORE you explain. Reads `.pi-teacher/` state.
+- `capture_insight {title, insight, evidence?}`: learner-authored learning record, written to `learning/learning-records/`.
+- `teacher_card_add`: add a spaced-repetition card to `.pi-teacher/deck.json`.
+- `teacher_gate_check {topic}`: mastery gate, read from `.pi-teacher/`. Call BEFORE advancing topics.
+- `mark_learner_files {paths}`: fading gate — declare files the LEARNER must write; the extension blocks agent edits there at apprentice level.
+- `teacher_diagram {slug, mermaid, caption}`: dual-coding diagram, written to `learning/assets/diagrams/*.mmd`.
+- `teacher_lesson {title, lessonId, sections, retrievalCheck, ...}`: authors an interactive self-contained lesson to `learning/lessons/NNNN-slug.html` and ensures the shared `learning/assets/lesson.css` exists.
+- `teacher_game {kind, title, dataJson, destination}`: writes a standalone quiz/match/flashcards/sim game to `learning/lessons/` or `learning/assets/games/`.
+
+### Commands and shortcuts
+
+- `/coach` (f6): coaching entry point.
+- `/review` (f8): spaced-repetition review of due cards from `.pi-teacher/deck.json`.
+- `/teach-back <topic>`: learner teaches "Pip" the novice; graded, feeds mastery.
+- `/socratic on|off`: enforced one-question discipline.
+- `/evidence`: quiz + calibration ledger from `.pi-teacher/evidence.json`.
+- `/teacher on|off|stats`: teaching mode. f7 shows the `teacher_report` summary.
+
+### Behavioral rules
+
+1. **Quiz via `teacher_quiz` only.** Never quiz in plain chat when the UI is available.
+2. **`teacher_check` before explaining.** Call it before explaining any concept already present in `learning/learning-records/` or `learning/GLOSSARY.md`, and as a pretest before brand-new topics.
+3. **`teacher_gate_check` before advancing.** Below 80% mastery, do not advance; reteach the weak topic.
+4. **Records are learner-authored.** Use `capture_insight` in the learner's own words instead of writing learning records yourself.
+
+### Behavioral hooks
+
+The extension also enforces: the mastery gate transforms "move on" requests when the weakest topic is <80%; the fading gate scopes agent edits by depth level (novice: agent writes and narrates worked examples; apprentice: completion problems, learner-owned files blocked to the agent; practitioner/expert: agent edits only inside `learning/`); `?why` / `?how` / `?what-if` input prefixes trigger learner-first elaboration; a prediction prompt may appear before the agent runs commands; after substantive work it offers a recall quiz; due review cards are injected as "review debt" — weave one retrieval question into natural pauses.
 
 ### Prompt templates
 

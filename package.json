@@ -1,6 +1,6 @@
 {
   "name": "pi-teacher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pi teaching package derived from Matt Pocock's teach skill: mission-first teaching workspaces, durable lessons, retrieval practice, and Pi runtime helpers.",
   "type": "module",
   "main": "extension.ts",
@@ -10,7 +10,9 @@
   },
   "files": [
     "extension.ts",
+    "ext/",
     "src/",
+    "docs/",
     "skills/",
     "prompts/",
     "themes/",
@@ -43,8 +45,8 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/ extension.ts --max-warnings 0",
-    "lint:fix": "eslint src/ extension.ts --fix",
+    "lint": "eslint src/ tests/ extension.ts --max-warnings 0",
+    "lint:fix": "eslint src/ tests/ extension.ts --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
